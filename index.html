@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dhikr tree</title>
+<title>For the souls of the martyrs of Srifa | عن ارواح شهداء صريفا</title>
 <meta name="claude:search" content="A dhikr counter where each tap helps a pomegranate tree grow. Choose Astaghfirullah, Alhamdulillah, La ilaha illallah or Inna lillahi, each with a goal of 100,000. Looks like a golden garden with a river. Also a tasbih or tasbeeh counter.">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -37,10 +37,14 @@ footer button{background:var(--card);border:0;border-radius:20px;padding:8px 16p
 @keyframes bump{40%{transform:scale(1.14)}}
 @keyframes fall{from{opacity:1;transform:translateY(0)}to{opacity:.3;transform:translateY(50px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{margin-bottom:8px;border-bottom:2px solid var(--gold);padding-bottom:6px}
+header .ar{font:700 30px/1.5 Amiri,serif}
+header .en{font-size:19px;font-weight:800}
 </style>
 </head>
 <body>
 <main>
+<header><p class="ar" lang="ar" dir="rtl">عن ارواح شهداء صريفا</p><p class="en">For the souls of the martyrs of Srifa</p></header>
 <nav id="nav"></nav>
 <h1 id="ar" lang="ar"></h1>
 <p class="mean" id="mean"></p>
@@ -131,7 +135,7 @@ setInterval(()=>document.hidden||load(),15000);
 
 $('share').onclick=async()=>{
   try{
-    if(navigator.share)await navigator.share({title:'Dhikr tree',text:'Help our dhikr tree grow',url:location.href});
+    if(navigator.share)await navigator.share({title:'For the souls of the martyrs of Srifa | عن ارواح شهداء صريفا',text:'Make dhikr and help our trees grow',url:location.href});
     else{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied'}
   }catch(e){}
 };
