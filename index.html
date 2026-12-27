@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dhikr tree</title>
+<meta name="claude:search" content="A dhikr counter where each tap helps a pomegranate tree grow. Choose Astaghfirullah, Alhamdulillah, La ilaha illallah or Inna lillahi, each with a goal of 100,000. Looks like a golden garden with a river. Also a tasbih or tasbeeh counter.">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Alegreya+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#fbf1d9;--low:#eec58c;--ink:#17503f;--soft:#6d6247;--card:#fffaf0;--gold:#b8913f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--sky:#0f2430;--low:#5a4250;--ink:#f3e2b3;--soft:#cbbf9f;--card:#183440}}
+:root[data-theme=dark]{color-scheme:dark;--sky:#0f2430;--low:#5a4250;--ink:#f3e2b3;--soft:#cbbf9f;--card:#183440}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:linear-gradient(var(--sky) 40%,var(--low));color:var(--ink);font:16px 'Alegreya Sans',system-ui,sans-serif;text-align:center}
+main{max-width:480px;margin:auto;height:100%;min-height:600px;display:flex;flex-direction:column;padding:10px 14px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+nav button{background:var(--card);border:2px solid transparent;border-radius:12px;padding:7px;font-weight:700}
+nav button[aria-pressed=true]{border-color:var(--gold)}
+h1{font:700 clamp(26px,8vw,40px)/1.7 Amiri,serif;direction:rtl}
+.mean{color:var(--soft)}
+.num{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.num small{font-size:20px;color:var(--soft)}
+.bar{height:10px;background:var(--card);border-radius:9px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2b7a5d,#d0a447);transition:width .3s}
+svg{flex:1;min-height:0;width:100%}
+#tap{background:#17604a;color:#fff8e6;border:3px solid #d9b45c;border-radius:40px;padding:16px;font-size:22px;font-weight:800}
+#tap:active{transform:scale(.97)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:8px;font-size:14px}
+footer button{background:var(--card);border:0;border-radius:20px;padding:8px 16px;font-weight:700}
+#status{font-size:13px;color:var(--soft);min-height:18px}
+.fx{transform-box:fill-box;transform-origin:center;animation:pop .7s ease-out}
+#drop{opacity:0}
+#drop.go{animation:fall .7s ease-in}
+@keyframes pop{from{transform:scale(0)}60%{transform:scale(1.8)}}
+@keyframes fall{from{opacity:1;transform:translateY(0)}to{opacity:.3;transform:translateY(150px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<nav id="nav"></nav>
+<h1 id="ar" lang="ar"></h1>
+<p class="mean" id="mean"></p>
+<p class="num"><span id="count">0</span> <small>/ 100,000</small></p>
+<div class="bar"><i id="fill"></i></div>
+<p id="status" role="status">Loading the shared count…</p>
+<svg viewBox="0 0 400 420" role="img" aria-label="Pomegranate tree that grows with everyone's dhikr">
+<path d="M0 320Q90 270 200 315T400 295V420H0Z" fill="#8c9a4b"/>
+<path d="M0 355Q200 325 400 355V420H0Z" fill="#6f8a3d"/>
+<path d="M165 365Q200 352 240 366Q215 385 260 420H120Q185 390 165 365Z" fill="#5fb0ad"/>
+<g id="tree">
+<path d="M170 370Q198 355 190 300Q184 260 195 235L120 180L128 174L198 218L195 130H205L212 215L282 160L288 168L215 245Q205 290 218 325Q222 358 240 370L208 364Z" fill="#6b3f26"/>
+<g id="leaves"></g><g id="flowers"></g><g id="fruit"></g>
+</g>
+<path id="drop" d="M200 20q14 20 0 26q-14-6 0-26" fill="#59b7d6"/>
+</svg>
+<button id="tap"></button>
+<footer><span>You added <b id="mine">0</b></span><span>All together <b id="all">0</b></span><button id="share">Share</button></footer>
+</main>
+<script>
+const API='https://abacus.jasoncameron.dev',NS='dhikr-tree-k7m2q9',GOAL=100000;
+const D=[
+['astaghfirullah','Astaghfirullah','أَسْتَغْفِرُ اللَّهَ','I seek forgiveness from Allah'],
+['alhamdulillah','Alhamdulillah','الْحَمْدُ لِلَّهِ','All praise is for Allah'],
+['tahlil','La ilaha illallah','لَا إِلَٰهَ إِلَّا اللَّهُ','There is no god but Allah'],
+['istirja','Inna lillahi…','إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ','To Allah we belong and return. Said at times of loss.']];
+const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
+let S={server:{},pend:{},mine:0},cur=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem(NS)))}catch(e){}
+const save=()=>{try{localStorage.setItem(NS,JSON.stringify(S))}catch(e){}};
+const val=k=>(S.server[k]||0)+(S.pend[k]||0);
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const spot=()=>{const a=rnd()*6.283,r=Math.sqrt(rnd());return[200+Math.cos(a)*r*150,150+Math.sin(a)*r*105]};
+function fill(id,n,draw){let h='';for(let i=0;i<n;i++){const[x,y]=spot();h+=`<g>${draw(x,y,i)}</g>`}$(id).innerHTML=h}
+fill('leaves',150,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="${14+rnd()*12}" fill="${['#2f6b32','#44833a','#5d9a41'][i%3]}"/>`);
+fill('flowers',60,(x,y,i)=>`<circle cx="${x}" cy="${y}" r="6" fill="${i%2?'#fff1cf':'#f08a4b'}" stroke="${i%2?'#f6d98d':'#e2603a'}" stroke-width="3" stroke-dasharray="4 2"/><circle cx="${x}" cy="${y}" r="2" fill="#d9a22b"/>`);
+fill('fruit',40,(x,y)=>`<path d="M${x-4} ${y+7}l-1 8 5-3 5 3-1-8z" fill="#a5231d"/><circle cx="${x}" cy="${y}" r="10" fill="#cf3326"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#ee6a50"/>`);
+const show=(id,n)=>[...$(id).children].forEach((e,i)=>e.style.display=i<n?'':'none');
+
+function render(){
+  const[k,name,ar,mean]=D[cur],v=val(k),total=D.reduce((a,d)=>a+val(d[0]),0),r=Math.sqrt(total);
+  $('ar').textContent=ar;$('mean').textContent=v>=GOAL?'Goal reached, alhamdulillah. Keep going.':mean;
+  $('count').textContent=fmt(v);$('fill').style.width=Math.min(100,v/GOAL*100)+'%';
+  $('tap').textContent='Say '+name;$('mine').textContent=fmt(S.mine);$('all').textContent=fmt(total);
+  [...$('nav').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==cur));
+  show('leaves',60+r/3);show('flowers',14+r/8);show('fruit',4+r/14);
+  const s=.75+.25*Math.min(1,r/632);
+  $('tree').setAttribute('transform',`translate(200 365) scale(${s}) translate(-200 -365)`);
+}
+D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[1];b.onclick=()=>{cur=i;render()};$('nav').append(b)});
+
+$('tap').onclick=()=>{
+  const k=D[cur][0];S.pend[k]=(S.pend[k]||0)+1;S.mine++;save();render();
+  navigator.vibrate&&navigator.vibrate(15);
+  const shown=[...$('flowers').children].filter(e=>!e.style.display);
+  for(const e of[shown[S.mine%shown.length],$('drop')]){const c=e.id?'go':'fx';e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)}
+};
+
+const call=async path=>{
+  const res=await fetch(`${API}/${path}`,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(res.status==404)return 0;
+  if(!res.ok)throw res.status;
+  return (await res.json()).value;
+};
+const online=ok=>$('status').textContent=ok?'Shared with everyone and saved automatically':'Can’t reach the shared count. Your taps are saved on this phone and will be sent later.';
+async function load(){
+  try{for(const[k]of D)S.server[k]=Math.max(S.server[k]||0,await call(`get/${NS}/${k}`));online(true);save();render()}
+  catch(e){online(false)}
+}
+let busy=false,wait=0;
+setInterval(async()=>{
+  const k=D.map(d=>d[0]).find(k=>S.pend[k]>0);
+  if(!k||busy||Date.now()<wait)return;
+  busy=true;
+  try{const v=await call(`hit/${NS}/${k}`);if(!v)throw 0;S.server[k]=v;S.pend[k]--;online(true);save();render()}
+  catch(e){wait=Date.now()+10000;online(false)}
+  busy=false;
+},450);
+setInterval(()=>document.hidden||load(),15000);
+
+$('share').onclick=async()=>{
+  try{
+    if(navigator.share)await navigator.share({title:'Dhikr tree',text:'Help our dhikr tree grow',url:location.href});
+    else{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied'}
+  }catch(e){}
+};
+render();load();
+</script>
+</body>
+</html>
