@@ -40,18 +40,42 @@ footer button{background:var(--card);border:0;border-radius:20px;padding:8px 16p
 header{margin-bottom:8px;border-bottom:2px solid var(--gold);padding-bottom:6px}
 header .ar{font:700 30px/1.5 Amiri,serif}
 header .en{font-size:19px;font-weight:800}
+body{background:linear-gradient(var(--sky) 40%,var(--low)) no-repeat var(--low)}
+main{min-height:660px}main.q{height:auto}
+#pages{display:flex;gap:6px;margin-bottom:8px}
+#pages button{flex:1;background:var(--card);border:2px solid transparent;border-radius:12px;padding:8px;font-weight:800}
+#pages [aria-pressed=true],#quran [aria-pressed=true]{border-color:var(--gold)}
+#dhikr{flex:1;min-height:0;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+#quran button,#quran select,#quran input,#ask button{font:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:12px;padding:9px;font-weight:700}
+#quran button:disabled{opacity:.4}
+.row{display:flex;gap:6px;margin:8px 0}.row>*{flex:1;min-width:0}
+#quran .main{width:100%;background:#17604a;color:#fff8e6;border-radius:30px;padding:13px;font-size:19px}
+#quran p,#ask p{color:var(--soft);margin:6px 0}
+#list{display:grid;gap:6px;grid-template-columns:1fr 1fr}
+#list b{display:block;font:700 20px Amiri,serif}#list small{display:block;color:var(--soft)}
+.box{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:10px;margin:8px 0}
+a{color:var(--ink);font-weight:700}
+#ask{position:fixed;left:10px;right:10px;bottom:10px;max-width:460px;margin:auto;box-shadow:0 0 0 100vmax #0008}
+.num{direction:ltr}
+#pages #lang{flex:0 0 auto}
+#pick{position:fixed;inset:0;z-index:20;background:var(--sky);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px}
+#pick b{font:700 28px/1.6 Amiri,serif}
+#pick button{background:#17604a;color:#fff8e6;border:3px solid #d9b45c;border-radius:40px;padding:16px;font-size:22px;font-weight:800}
 </style>
 </head>
 <body>
 <main>
-<header><p class="ar" lang="ar" dir="rtl">عن ارواح شهداء صريفا</p><p class="en">For the souls of the martyrs of Srifa</p></header>
+<header><p class="ar" lang="ar" dir="rtl">عن ارواح شهداء صريفا</p><p class="en" dir="ltr">For the souls of the martyrs of Srifa</p></header>
+<div id="pages"><button data-p="dhikr" data-ar="أشجار الذكر">Dhikr trees</button><button data-p="quran" data-ar="القرآن">Quran</button><button id="lang" data-ar="English">عربي</button></div>
+<div id="dhikr">
 <nav id="nav"></nav>
 <h1 id="ar" lang="ar"></h1>
 <p class="mean" id="mean"></p>
 <p class="num"><span id="count">0</span> <small>/ 100,000</small></p>
 <div class="bar"><i id="fill"></i></div>
 <p id="which"><b></b></p>
-<p id="status" role="status">Loading the shared count…</p>
+<p id="status" role="status" data-ar="جارٍ تحميل العدّاد المشترك…">Loading the shared count…</p>
 <svg viewBox="0 50 400 360" role="img" aria-label="Ten pomegranate trees that grow one after another">
 <path d="M0 135Q100 95 200 130T400 110V410H0Z" fill="#a8b464"/>
 <path d="M0 235Q200 195 400 235V410H0Z" fill="#8c9a4b"/>
@@ -61,15 +85,37 @@ header .en{font-size:19px;font-weight:800}
 <g id="dropat"><path id="drop" d="M0 0q11 16 0 21q-11-5 0-21" fill="#59b7d6"/></g>
 </svg>
 <button id="tap"></button>
-<footer><span>You added <b id="mine">0</b></span><span>All together <b id="all">0</b></span><button id="share">Share</button></footer>
+<footer><span><span data-ar="أضفتَ">You added</span> <b id="mine">0</b></span><span><span data-ar="المجموع">All together</span> <b id="all">0</b></span><button id="share" data-ar="مشاركة">Share</button></footer>
+</div>
+<section id="quran" hidden>
+<p id="reset"></p>
+<div id="yours"></div>
+<div class="row" id="modes"><button data-m="juz" data-ar="الأجزاء">Juz</button><button data-m="surah" data-ar="السور">Surah</button><button data-m="ayat" data-ar="الآيات">Ayat</button></div>
+<button class="main" id="auto" data-ar="اختر لي">Choose for me</button>
+<p id="msg" role="status" data-ar="أو اختر بنفسك من القائمة.">Or choose yourself below.</p>
+<div id="ayat" class="box" hidden>
+<select id="sel" aria-label="Surah" style="width:100%"></select>
+<div class="row"><input id="from" type="number" min="1" placeholder="From ayah" data-ar="من الآية" aria-label="From ayah"><input id="to" type="number" min="1" placeholder="To ayah" data-ar="إلى الآية" aria-label="To ayah"></div>
+<p id="free"></p><button id="take" data-ar="احجز هذه الآيات">Take these ayat</button>
+</div>
+<div id="list"></div>
+</section>
+<div id="ask" class="box" hidden><p id="q"></p><div class="row"><button id="yes" data-ar="احجز">Take it</button><button id="no" data-ar="إلغاء">Cancel</button></div></div>
 </main>
+<script>
+let lg;try{lg=localStorage.getItem('srifa-lang')}catch(e){}
+lg=lg||new URLSearchParams(location.search).get('lang');
+const AR=lg=='ar',tr=(en,ar)=>AR?ar:en;
+const setLang=l=>{try{localStorage.setItem('srifa-lang',l);location.reload()}catch(e){location.search='?lang='+l}};
+if(AR){document.documentElement.lang='ar';document.documentElement.dir='rtl';document.querySelectorAll('[data-ar]').forEach(e=>e.tagName=='INPUT'?e.placeholder=e.dataset.ar:e.textContent=e.dataset.ar)}
+</script>
 <script>
 const API='https://abacus.jasoncameron.dev',NS='dhikr-tree-k7m2q9',GOAL=100000;
 const D=[
-['astaghfirullah','Astaghfirullah','أَسْتَغْفِرُ اللَّهَ','I seek forgiveness from Allah'],
-['alhamdulillah','Alhamdulillah','الْحَمْدُ لِلَّهِ','All praise is for Allah'],
-['tahlil','La ilaha illallah','لَا إِلَٰهَ إِلَّا اللَّهُ','There is no god but Allah'],
-['istirja','Inna lillahi…','إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ','To Allah we belong and return. Said at times of loss.']];
+['astaghfirullah',tr('Astaghfirullah','أستغفر الله'),'أَسْتَغْفِرُ اللَّهَ',tr('I seek forgiveness from Allah','طلبُ المغفرة من الله')],
+['alhamdulillah',tr('Alhamdulillah','الحمد لله'),'الْحَمْدُ لِلَّهِ',tr('All praise is for Allah','الثناء كلّه لله')],
+['tahlil',tr('La ilaha illallah','لا إله إلا الله'),'لَا إِلَٰهَ إِلَّا اللَّهُ',tr('There is no god but Allah','كلمة التوحيد')],
+['istirja',tr('Inna lillahi…','إنا لله…'),'إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ',tr('To Allah we belong and return. Said at times of loss.','تُقال عند المصيبة')]];
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('en-US');
 let S={server:{},pend:{},mine:0},cur=0;
 try{Object.assign(S,JSON.parse(localStorage.getItem(NS)))}catch(e){}
@@ -88,9 +134,9 @@ const show=(el,n)=>[...el.children].forEach((e,i)=>e.style.display=i<n?'':'none'
 
 function render(){
   const[k,name,ar,mean]=D[cur],v=val(k),total=D.reduce((a,d)=>a+val(d[0]),0);
-  $('ar').textContent=ar;$('mean').textContent=v>=GOAL?'Goal reached, alhamdulillah. Keep going.':mean;
+  $('ar').textContent=ar;$('mean').textContent=v>=GOAL?tr('Goal reached, alhamdulillah. Keep going.','تحقّق الهدف، الحمد لله. واصلوا.'):mean;
   $('count').textContent=fmt(v);$('fill').style.width=Math.min(100,v/GOAL*100)+'%';
-  $('tap').textContent='Say '+name;$('mine').textContent=fmt(S.mine);$('all').textContent=fmt(total);
+  $('tap').textContent=tr('Say ','قل: ')+name;$('mine').textContent=fmt(S.mine);$('all').textContent=fmt(total);
   [...$('nav').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==cur));
   const now=Math.min(9,Math.floor(v/PER));
   P.forEach((p,i)=>{
@@ -99,7 +145,7 @@ function render(){
     g.setAttribute('transform',`scale(${.2+.8*q})`);
     show(t.querySelector('.f'),(q-.25)*16);show(t.querySelector('.p'),(q-.5)*16);
   });
-  $('which').textContent=v>=GOAL?'All 10 trees are fully grown':`Tree ${now+1} of 10: ${fmt(v-now*PER)} / ${fmt(PER)}`;
+  $('which').textContent=v>=GOAL?tr('All 10 trees are fully grown','اكتمل نمو الأشجار العشر'):tr(`Tree ${now+1} of 10: ${fmt(v-now*PER)} / ${fmt(PER)}`,`الشجرة ${now+1} من 10: \u2066${fmt(v-now*PER)} / ${fmt(PER)}\u2069`);
 }
 D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d[1];b.onclick=()=>{cur=i;render()};$('nav').append(b)});
 
@@ -117,7 +163,7 @@ const call=async path=>{
   if(!res.ok)throw res.status;
   return (await res.json()).value;
 };
-const online=ok=>$('status').textContent=ok?'Shared with everyone and saved automatically':'Can’t reach the shared count. Your taps are saved on this phone and will be sent later.';
+const online=ok=>$('status').textContent=ok?tr('Shared with everyone and saved automatically','مشترك مع الجميع ويُحفظ تلقائياً'):tr('Can’t reach the shared count. Your taps are saved on this phone and will be sent later.','تعذّر الاتصال بالعدّاد المشترك. ضغطاتك محفوظة على هذا الهاتف وستُرسل لاحقاً.');
 async function load(){
   try{for(const[k]of D)S.server[k]=Math.max(S.server[k]||0,await call(`get/${NS}/${k}`));online(true);save();render()}
   catch(e){online(false)}
@@ -135,11 +181,95 @@ setInterval(()=>document.hidden||load(),15000);
 
 $('share').onclick=async()=>{
   try{
-    if(navigator.share)await navigator.share({title:'For the souls of the martyrs of Srifa | عن ارواح شهداء صريفا',text:'Make dhikr and help our trees grow',url:location.href});
-    else{await navigator.clipboard.writeText(location.href);$('share').textContent='Link copied'}
+    if(navigator.share)await navigator.share({title:'For the souls of the martyrs of Srifa | عن ارواح شهداء صريفا',text:tr('Make dhikr and help our trees grow','اذكروا الله وساعدوا أشجارنا على النمو'),url:location.href});
+    else{await navigator.clipboard.writeText(location.href);$('share').textContent=tr('Link copied','نُسخ الرابط')}
   }catch(e){}
 };
 render();load();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const N='الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس'.split(',');
+const C='7 286 200 176 120 165 206 75 129 109 123 111 43 52 99 128 111 110 98 135 112 78 118 64 77 227 93 88 69 60 34 30 73 54 45 83 182 88 75 85 54 53 89 59 37 35 38 29 18 45 60 49 62 55 78 96 29 22 24 13 14 11 11 18 12 12 30 52 52 44 28 28 20 56 40 31 50 40 46 42 29 19 36 25 22 17 19 26 30 20 15 21 11 8 8 19 5 8 8 11 11 8 3 9 5 4 7 3 6 3 5 4 5 6'.split(' ').map(Number);
+const S=[];let T=0;C.forEach(c=>{S.push(T);T+=c});
+const J='1:1 2:142 2:253 3:93 4:24 4:148 5:82 6:111 7:88 8:41 9:93 11:6 12:53 15:1 17:1 18:75 21:1 23:1 25:21 27:56 29:46 33:31 36:28 39:32 41:47 46:1 51:31 58:1 67:1 78:1'.split(' ').map(x=>{const[s,a]=x.split(':');return S[s-1]+ +a-1});J.push(T);
+const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Beirut'}).format(new Date());
+const DB='https://lebanon-quran-default-rtdb.europe-west1.firebasedatabase.app';
+let taken=new Set(),ready=false;
+let mine={day:day(),list:[]},mode='surah',pending,used;
+try{const m=JSON.parse(localStorage.getItem('srifa-quran'));if(m.day===mine.day)mine=m}catch(e){}
+function mark(){used=Array(T).fill(0);for(const i of taken)used[i]=1}
+const count=(a,b)=>used.slice(a,b+1).filter(Boolean).length;
+const items=()=>mode=='juz'?J.slice(0,30).map((a,i)=>({a,b:J[i+1]-1,ar:'الجزء '+(i+1),label:tr('Juz ','الجزء ')+(i+1),path:'juz/'+(i+1)})):S.map((a,i)=>({a,b:a+C[i]-1,ar:N[i],label:tr('Surah '+(i+1),'سورة '+N[i]),path:''+(i+1),i}));
+const ayat=(s,f,t)=>({a:S[s]+f-1,b:S[s]+t-1,ar:N[s],label:tr(`Surah ${s+1}, ayat ${f}–${t}`,`سورة ${N[s]}، الآيات \u2066${f}–${t}\u2069`),path:`${s+1}/${f}-${t}`});
+const named=x=>AR?x.label:`${x.label} (${x.ar})`;
+const fromPath=p=>{const[a,b]=p.split('/');if(a=='juz')return{label:tr('Juz ','الجزء ')+b,ar:'الجزء '+b};if(b){const[f,t]=b.split('-').map(Number);return ayat(a-1,f,t)}return{label:tr('Surah '+a,'سورة '+N[a-1]),ar:N[a-1]}};
+function ask(x){if(!ready){$('msg').textContent=tr('Still connecting. Try again in a moment.','جارٍ الاتصال. حاول بعد لحظات.');return}pending=x;$('q').textContent=tr(`Take ${named(x)}? Nobody else can take it until midnight.`,`هل تريد حجز ${named(x)}؟ لن يتمكن غيرك من اختياره حتى منتصف الليل.`);$('ask').hidden=false;$('yes').focus()}
+function free(){const s=+$('sel').value,r=[];for(let v=1;v<=C[s];v++)if(!used[S[s]+v-1]){const l=r[r.length-1];l&&l[1]==v-1?l[1]=v:r.push([v,v])}$('free').textContent=r.length?tr('Free today: ','المتاح اليوم: ')+r.map(x=>'\u2066'+(x[0]==x[1]?x[0]:x.join('–'))+'\u2069').join(tr(', ','، ')):tr('All of this surah is taken today.','هذه السورة محجوزة كاملةً اليوم.')}
+function render(){
+  mark();
+  [...$('modes').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==mode));
+  $('ayat').hidden=mode!='ayat';$('list').hidden=mode=='ayat';free();
+  $('list').replaceChildren(...(mode=='ayat'?[]:items()).map(x=>{
+    const b=document.createElement('button'),n=count(x.a,x.b),all=n==x.b-x.a+1;
+    b.innerHTML=`<b>${x.ar}</b><small>${tr(x.label+': ','')}${all?tr('taken','محجوز'):n?tr('partly taken','محجوز جزئياً'):tr('free','متاح')}</small>`;
+    b.disabled=all||(n>0&&mode=='juz');
+    b.onclick=()=>{if(n){mode='ayat';$('sel').value=x.i;render();scrollTo(0,0)}else ask(x)};
+    return b}));
+  $('yours').innerHTML=mine.list.length?'<div class="box"><b>'+tr('Yours today','اختياراتك اليوم')+'</b>'+mine.list.map(m=>`<p>${named(fromPath(m[3]))} <a href="https://quran.com/${m[3]}" target="_blank" rel="noopener">${tr('Read','اقرأ')}</a></p>`).join('')+'</div>':'';
+}
+N.forEach((n,i)=>$('sel').add(new Option(`${i+1}. ${n}`,i)));
+[...$('modes').children].forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('msg').textContent=tr('Or choose yourself below.','أو اختر بنفسك من القائمة.');render()});
+const page=p=>{$('quran').hidden=p!='quran';$('dhikr').hidden=p!='dhikr';document.querySelector('main').classList.toggle('q',p=='quran');[...$('pages').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==p))};
+[...$('pages').children].forEach(b=>b.onclick=()=>{page(b.dataset.p);if(b.dataset.p=='quran')load()});
+$('sel').onchange=free;
+$('take').onclick=()=>{const s=+$('sel').value,f=+$('from').value,t=+$('to').value,x=ayat(s,f,t);
+  if(!(f>=1&&t>=f&&t<=C[s]))$('msg').textContent=tr(`Choose ayat from 1 to ${C[s]}.`,`اختر آيات من 1 إلى ${C[s]}.`);
+  else if(count(x.a,x.b))$('msg').textContent=tr('Some of those ayat are already taken.','بعض هذه الآيات محجوز.');
+  else ask(x)};
+$('auto').onclick=()=>{
+  let pool;
+  if(mode=='ayat')pool=used.map((u,i)=>u?-1:i).filter(i=>i>=0);
+  else pool=items().filter(x=>!count(x.a,x.b));
+  if(!pool.length){$('msg').textContent=tr('Everything here is taken today.','كل ما هنا محجوز اليوم.');return}
+  let x=pool[Math.random()*pool.length|0];
+  if(mode=='ayat'){let s=S.findLastIndex(a=>a<=x),f=x-S[s]+1,t=f;while(t<C[s]&&t<f+9&&!used[S[s]+t])t++;x=ayat(s,f,t)}
+  ask(x)};
+$('no').onclick=()=>$('ask').hidden=true;
+const url=()=>`${DB}/claims/${day()}.json`;
+async function load(){
+  try{const r=await fetch(url(),{cache:'no-store'});if(!r.ok)throw 0;
+    const next=new Set(Object.keys(await r.json()||{}).map(k=>+k.slice(1))),changed=!ready||next.size!=taken.size;
+    if(!ready)$('msg').textContent=tr('Or choose yourself below.','أو اختر بنفسك من القائمة.');
+    taken=next;ready=true;if(changed)render()}
+  catch(e){ready=false;$('msg').textContent=tr('Can’t reach the shared list right now. Trying again.','تعذّر الاتصال بالقائمة المشتركة. نعيد المحاولة.')}
+}
+$('yes').onclick=async()=>{
+  $('ask').hidden=true;const x=pending,body={};
+  for(let i=x.a;i<=x.b;i++)body['a'+i]=true;
+  try{const r=await fetch(url(),{method:'PATCH',body:JSON.stringify(body)});
+    if(r.status==401){await load();$('msg').textContent=tr('Someone else just took that. Please choose another.','سبقك أحدهم إلى هذا الاختيار. اختر غيره من فضلك.');return}
+    if(!r.ok)throw 0;
+    mine.list.push([x.a,x.b,`${x.label} (${x.ar})`,x.path]);
+    try{localStorage.setItem('srifa-quran',JSON.stringify(mine))}catch(e){}
+    for(let i=x.a;i<=x.b;i++)taken.add(i);
+    render();$('msg').textContent=tr('Taken. It’s yours until midnight.','تم الحجز. هو لك حتى منتصف الليل.');scrollTo(0,0)}
+  catch(e){$('msg').textContent=tr('That didn’t go through. Please try again.','لم يتم الحجز. حاول مرة أخرى.')}
+};
+function tick(){
+  if(day()!=mine.day){mine={day:day(),list:[]};taken=new Set();ready=false;render();load()}
+  const[h,m]=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Beirut',hourCycle:'h23'}).split(':'),left=1440-h*60-+m;
+  $('reset').textContent=tr(`Everything opens again at 12 a.m. Lebanon time, in ${left/60|0} h ${left%60} min.`,`تُتاح الاختيارات من جديد عند 12 منتصف الليل بتوقيت لبنان، بعد ${left/60|0} ساعة و${left%60} دقيقة.`);
+}
+page(location.hash=='#quran'?'quran':'dhikr');render();tick();load();setInterval(tick,15000);setInterval(()=>document.hidden||$('quran').hidden||load(),10000);
+})();
+</script>
+<div id="pick" hidden><b dir="rtl" lang="ar">عن ارواح شهداء صريفا</b><button lang="ar">العربية</button><button lang="en">English</button></div>
+<script>
+document.getElementById('lang').onclick=()=>setLang(AR?'en':'ar');
+document.getElementById('pick').hidden=!!lg;
+document.querySelectorAll('#pick button').forEach(b=>b.onclick=()=>setLang(b.lang));
 </script>
 </body>
 </html>
