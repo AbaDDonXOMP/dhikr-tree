@@ -86,9 +86,9 @@ header::after{content:"۞";position:absolute;bottom:-12px;left:50%;translate:-50
 #list button{box-shadow:0 2px 8px #0001;transition:.12s}#list button:active{transform:scale(.95)}
 #settings h2{margin:4px 0 12px}
 #settings label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;padding:14px;border-radius:14px;background:var(--card);font-weight:700}
-#settings input{appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:20px;background:#9996;cursor:pointer;transition:.2s}
-#settings input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
-#settings input:checked{background:#2b7a5d}#settings input:checked::after{inset-inline-start:23px}
+:is(#settings,#streak) input{appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:20px;background:#9996;cursor:pointer;transition:.2s}
+:is(#settings,#streak) input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+:is(#settings,#streak) input:checked{background:#2b7a5d}:is(#settings,#streak) input:checked::after{inset-inline-start:23px}
 #settings select,#lang{font:inherit;color:var(--ink);background:var(--sky);border:2px solid var(--gold);border-radius:10px;padding:6px 12px}
 .rip,.petal{position:fixed;z-index:30;pointer-events:none;opacity:0}
 .rip{width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--gold);animation:rip .6s ease-out}
@@ -101,13 +101,43 @@ header::after{content:"۞";position:absolute;bottom:-12px;left:50%;translate:-50
 @keyframes in{from{opacity:0;translate:0 10px}}
 @keyframes rip{from{opacity:.6;scale:.3}to{opacity:0;scale:4}}
 @keyframes petal{from{opacity:1}to{opacity:.8;translate:40px 105vh;rotate:540deg}}
+#flame{flex:none;border:0;border-radius:14px;background:var(--card);padding:9px 10px;font-weight:800}header>div{margin:0}
+.card{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px;margin:8px 0;border-radius:14px;background:var(--card)}
+body{background:radial-gradient(#b8913f22 1.5px,#0000 2px) 0 0/28px 28px,linear-gradient(var(--sky) 40%,var(--low)) var(--low)}
+#nav button[aria-pressed=true],#tap,.big{background:linear-gradient(160deg,#23805f,#12493a);color:#fff8e6}
+#tap{position:relative;overflow:hidden}#tap::after{content:"";position:absolute;top:0;bottom:0;left:-50%;width:35%;background:linear-gradient(100deg,#0000,#fff4,#0000);animation:shine 4s infinite}
+@keyframes shine{40%,100%{left:130%}}
+#flame.lit{background:linear-gradient(#ffb703,#fb5607);color:#fff}
+#risk{border:0;border-radius:14px;padding:10px;margin-bottom:8px;font-weight:800;color:#fff;background:linear-gradient(90deg,#fb5607,#d62828)}
+#ring{--p:0;width:170px;height:170px;margin:4px auto 10px;padding:12px;border-radius:50%;background:conic-gradient(#fb8500 calc(var(--p)*1%),#8884 0)}
+#ring>div{height:100%;display:flex;flex-direction:column;justify-content:center;line-height:1.05;border-radius:50%;background:var(--card)}
+#fire{font-size:36px;filter:grayscale(1)}#ring.lit #fire{filter:none}#num{font-size:52px}#ring.lit #fire,.flick{animation:flick .9s infinite alternate}
+@keyframes flick{to{scale:1.14;rotate:5deg}}
+.week{display:flex;gap:4px;margin:10px 0}.week span{flex:1;font-size:12px;color:var(--soft)}
+.week b{display:grid;place-items:center;width:34px;height:34px;margin:4px auto;border-radius:50%;background:#8883;color:var(--ink);font-size:17px}
+.week .on b{background:linear-gradient(#ffb703,#fb5607);color:#fff}.week .now b{outline:2px solid var(--gold);outline-offset:2px}
+#stones{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}#stones div{padding:8px 2px;border-radius:14px;background:var(--card);opacity:.55}
+#stones .on{opacity:1;background:linear-gradient(#fff1c1,#e8c45c);color:#3a2c00}#stones i,#stones b,#stones small{display:block;font-style:normal}#stones i{font-size:22px}#stones small{font-size:10px}
+#account{border:2px solid var(--gold);border-radius:20px;background:none;padding:6px 14px;font-weight:800}
+#auth,#win{position:fixed;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;background:#06141acc;backdrop-filter:blur(6px)}
+.sheet{width:100%;max-width:480px;max-height:94%;overflow:auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;background:var(--card);animation:sheet .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes sheet{from{translate:0 100%}}
+#ax{float:right;border:0;background:none;font-size:22px}.logo{font-size:52px;color:var(--gold)}#wn{font-size:72px;line-height:1}
+.sheet input{width:100%;margin:5px 0;padding:14px;border:2px solid #8884;border-radius:14px;background:var(--sky);color:var(--ink);font:inherit;font-size:17px}.sheet input:focus{outline:0;border-color:var(--gold)}
+.pw{position:relative}#eye{position:absolute;inset-inline-end:8px;top:17px;border:0;background:none}#err{min-height:20px;color:#d62828;font-weight:700}
+.big{width:100%;border:0;border-radius:30px;padding:14px;font-size:19px;font-weight:800;box-shadow:0 5px 0 #0b3026}.big:active{translate:0 4px;box-shadow:none}.big:disabled{opacity:.6}
+.link{width:100%;border:0;background:none;padding:9px;font-weight:700;text-decoration:underline}
+.tabs{display:flex;margin:10px 0;padding:4px;border-radius:30px;background:var(--sky)}.tabs button{flex:1;border:0;border-radius:26px;background:none;padding:10px;font-weight:800}.tabs [aria-pressed=true]{background:var(--gold);color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:40;max-width:440px;margin:auto;padding:12px;border-radius:14px;background:#10382d;color:#fff8e6;font-weight:700;opacity:0;translate:0 20px;pointer-events:none;transition:.3s}#toast.on{opacity:1;translate:0}
+header .en{font-size:12.5px}
 </style>
 </head>
 <body>
 <div id="scrim"></div>
-<aside id="drawer" inert><button id="close" aria-label="Close">✕</button><div id="pages"><button data-p="dhikr" data-ar="🌳 أشجار الذكر">🌳 Dhikr trees</button><button data-p="quran" data-ar="📖 القرآن">📖 Quran</button><button data-p="settings" data-ar="⚙️ الإعدادات">⚙️ Settings</button></div></aside>
+<aside id="drawer" inert><button id="close" aria-label="Close">✕</button><div id="pages"><button data-p="dhikr" data-ar="🌳 أشجار الذكر">🌳 Dhikr trees</button><button data-p="quran" data-ar="📖 القرآن">📖 Quran</button><button data-p="streak" data-ar="🔥 المداومة والحساب">🔥 Streak &amp; account</button><button data-p="settings" data-ar="⚙️ الإعدادات">⚙️ Settings</button></div></aside>
 <main>
-<header><button id="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button><div><p class="ar" lang="ar" dir="rtl">عن أرواح شهداء لبنان</p><p class="en" dir="ltr">For the Souls of the Martyrs of Lebanon</p></div></header>
+<header><button id="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button><div><p class="ar" lang="ar" dir="rtl">عن أرواح شهداء لبنان</p><p class="en" dir="ltr">For the Souls of the Martyrs of Lebanon</p></div><button id="flame">🔥 0</button></header>
+<button id="risk" hidden></button>
 <div id="dhikr">
 <nav id="nav"></nav>
 <h1 id="ar" lang="ar"></h1>
@@ -149,6 +179,15 @@ header::after{content:"۞";position:absolute;bottom:-12px;left:50%;translate:-50
 <label><span data-ar="الاهتزاز">Vibration</span><input type="checkbox" data-k="buzz"></label>
 <label><span data-ar="المظهر">Appearance</span><select id="theme"><option value="" data-ar="تلقائي">Automatic</option><option value="light" data-ar="فاتح">Light</option><option value="dark" data-ar="داكن">Dark</option></select></label>
 <label><span data-ar="اللغة">Language</span><button id="lang" data-ar="English">عربي</button></label></section>
+<section id="streak" hidden><div id="ring"><div><span id="fire">🔥</span><b id="num">0</b><small id="unit"></small></div></div><p id="note"></p><div id="week" class="week"></div><div id="stones"></div>
+<label class="card"><span data-ar="التذكير">Reminders</span><input type="checkbox" id="remind"></label><div class="card"><span id="who"></span><button id="account"></button></div></section>
+<div id="auth" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="at"><button id="ax" aria-label="Close">✕</button><div class="logo">۞</div><h2 id="at"></h2>
+<div id="out"><div class="tabs"><button data-t="signInWithPassword" data-ar="تسجيل الدخول">Sign in</button><button data-t="signUp" data-ar="حساب جديد">New account</button></div>
+<form id="form" novalidate><input id="em" type="email" autocomplete="email" placeholder="Email" data-ar="البريد الإلكتروني"><div class="pw"><input id="pw" type="password" placeholder="Password" data-ar="كلمة المرور"><button type="button" id="eye" aria-label="Show password">👁</button></div><p id="err" role="alert"></p><button class="big" id="send"></button></form>
+<button class="link" id="forgot" data-ar="نسيت كلمة المرور؟">Forgot password?</button><button class="link" id="guest" data-ar="المتابعة كضيف">Continue as guest</button></div>
+<div id="in"><p id="me"></p><button class="big" id="bye" data-ar="تسجيل الخروج">Sign out</button><button class="link" id="del" data-ar="حذف الحساب">Delete account</button></div></div></div>
+<div id="win" hidden><div class="sheet"><div class="logo flick">🔥</div><b id="wn"></b><p id="wt"></p><div id="wk" class="week"></div><button class="big" id="ok" data-ar="الحمد لله">Alhamdulillah</button></div></div>
+<div id="toast" role="status"></div>
 <div id="ask" class="box" hidden><p id="q"></p><div class="row"><button id="yes" data-ar="احجز">Take it</button><button id="no" data-ar="إلغاء">Cancel</button></div></div>
 </main>
 <script>
@@ -159,6 +198,7 @@ const setLang=l=>{try{localStorage.setItem('srifa-lang',l);location.reload()}cat
 if(AR){document.documentElement.lang='ar';document.documentElement.dir='rtl';document.querySelectorAll('[data-ar]').forEach(e=>e.tagName=='INPUT'?e.placeholder=e.dataset.ar:e.textContent=e.dataset.ar)}
 </script>
 <script>
+const SITE='https://abaddonxomp.github.io/dhikr-tree/';
 const API='https://abacus.jasoncameron.dev',NS='dhikr-tree-k7m2q9',GOAL=100000;
 const D=[
 ['astaghfirullah',tr('Astaghfirullah','أستغفر الله'),'أَسْتَغْفِرُ اللَّهَ',tr('I seek forgiveness from Allah','طلبُ المغفرة من الله')],
@@ -230,8 +270,8 @@ setInterval(()=>document.hidden||load(),15000);
 
 $('share').onclick=async()=>{
   try{
-    if(navigator.share)await navigator.share({title:'For the Souls of the Martyrs of Lebanon | عن أرواح شهداء لبنان',text:tr('Make dhikr and help our trees grow','اذكروا الله وساعدوا أشجارنا على النمو'),url:location.href});
-    else{await navigator.clipboard.writeText(location.href);$('share').textContent=tr('Link copied','نُسخ الرابط')}
+    if(navigator.share)await navigator.share({title:'For the Souls of the Martyrs of Lebanon | عن أرواح شهداء لبنان',text:tr('Make dhikr and help our trees grow','اذكروا الله وساعدوا أشجارنا على النمو'),url:SITE});
+    else{await navigator.clipboard.writeText(SITE);$('share').textContent=tr('Link copied','نُسخ الرابط')}
   }catch(e){}
 };
 render();load();
@@ -303,7 +343,7 @@ $('yes').onclick=async()=>{
     mine.list.push([x.a,x.b,`${x.label} (${x.ar})`,x.path]);
     try{localStorage.setItem('srifa-quran',JSON.stringify(mine))}catch(e){}
     for(let i=x.a;i<=x.b;i++)taken.add(i);
-    render();chime([660,880]);$('msg').textContent=tr('Taken. It’s yours until midnight.','تم الحجز. هو لك حتى منتصف الليل.');scrollTo(0,0)}
+    render();acted();chime([660,880]);$('msg').textContent=tr('Taken. It’s yours until midnight.','تم الحجز. هو لك حتى منتصف الليل.');scrollTo(0,0)}
   catch(e){$('msg').textContent=tr('That didn’t go through. Please try again.','لم يتم الحجز. حاول مرة أخرى.')}
 };
 function tick(){
@@ -338,6 +378,7 @@ function firework(text){
   for(let i=0;i<26;i++){const a=i/26*6.283,d=70+Math.random()*90;spark('fw',`left:${x}px;top:${y}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${c[(k+i%2)%5]}`,1200)}
 }
 function tapped(){
+  acted();
   S.bead=(S.bead||0)+1;save();const n=S.bead%33;
   beads(n||33);firework(D[cur][2]);
   if(val(D[cur][0])%PER==0){chime([523,659,784,1047]);petals(60);buzz([60,50,60,50,120])}
@@ -346,11 +387,11 @@ function tapped(){
 }
 const slide=o=>{document.body.classList.toggle('open',o);$('drawer').inert=!o;$('menu').setAttribute('aria-expanded',o)};
 const go=p=>{
-  if(p!='settings'&&!opt[p])p=opt.dhikr?'dhikr':'quran';
-  for(const id of['dhikr','quran','settings'])$(id).hidden=id!=p;
+  if(opt[p]===false)p=opt.dhikr?'dhikr':'quran';
+  for(const id of['dhikr','quran','settings','streak'])$(id).hidden=id!=p;
   document.querySelector('main').classList.toggle('q',p!='dhikr');
-  for(const b of $('pages').children){b.setAttribute('aria-current',b.dataset.p==p?'page':'false');b.hidden=b.dataset.p!='settings'&&!opt[b.dataset.p]}
-  if(p!='settings'){opt.page=p;keep()}
+  for(const b of $('pages').children){b.setAttribute('aria-current',b.dataset.p==p?'page':'false');b.hidden=opt[b.dataset.p]===false}
+  if(p=='dhikr'||p=='quran'){opt.page=p;keep()}
   if(p=='quran')dispatchEvent(new Event('openquran'));
 };
 $('menu').onclick=()=>{slide(true);tone(330,0,.1,1.3);$('close').focus()};
@@ -362,6 +403,98 @@ const theme=()=>{const h=document.documentElement;opt.theme?h.dataset.theme=opt.
 $('theme').value=opt.theme;$('theme').onchange=()=>{opt.theme=$('theme').value;keep();theme()};
 addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)spark('rip',`left:${e.clientX}px;top:${e.clientY}px`,600)});
 theme();go(location.hash=='#quran'?'quran':opt.page);
+</script>
+<script>
+const KEY='AIzaSyCN-ABXdhSuZTjMecYWhOumVmetbimZsY4'; // Firebase console > Project settings > Web API Key
+const RDB='https://lebanon-quran-default-rtdb.europe-west1.firebasedatabase.app';
+const MILES=[[3,'🌱','Seed','بذرة'],[7,'🌿','Sprout','برعم'],[10,'🍃','Leaf','ورقة'],[30,'🌸','Blossom','زهرة'],[60,'🫒','Olive','زيتونة'],[90,'🌳','Tree','شجرة'],[100,'🌲','Cedar','أرزة'],[200,'🏮','Lantern','فانوس'],[300,'🌙','Crescent','هلال'],[365,'👑','One year','سنة']];
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const blank=()=>({n:0,last:'',best:0,days:[]});
+let st={...blank(),...read('srifa-streak',{})},acct=read('srifa-acct',null),mode='signInWithPassword',sure=0;
+const key=d=>d.toLocaleDateString('en-CA');
+const date=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return key(d)};
+const before=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-1);return key(d)};
+const alive=()=>st.last==date()||st.last==date(-1)?st.n:0;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),3200)};
+const week=()=>[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-6);const on=st.days.includes(key(d));return `<span class="${on?'on':''}${i==6?' now':''}">${d.toLocaleDateString(tr('en','ar-LB'),{weekday:'narrow'})}<b>${on?'✓':'·'}</b></span>`}).join('');
+function paint(){
+  const n=alive(),done=st.last==date(),next=MILES.find(m=>m[0]>n),prev=Math.max(0,...MILES.map(m=>m[0]).filter(v=>v<=n)),h=24-new Date().getHours();
+  $('flame').textContent='🔥 '+n;$('flame').classList.toggle('lit',done);
+  $('num').textContent=n;$('unit').textContent=tr('day streak','يوم متتالٍ');
+  $('ring').classList.toggle('lit',done);$('ring').style.setProperty('--p',next?(n-prev)/(next[0]-prev)*100:100);
+  $('note').textContent=(done?tr('Done for today.','تمّ وِرد اليوم.'):tr('One dhikr or a Quran part keeps it going.','ذكرٌ واحد أو جزء من القرآن يحفظ المداومة.'))+(next?tr(` ${next[0]-n} to ${next[2]}.`,` بقي ${next[0]-n} للوصول إلى ${next[3]}.`):'');
+  $('week').innerHTML=week();
+  $('stones').innerHTML=MILES.map(([m,i,en,ar])=>`<div class="${st.best>=m?'on':''}"><i>${st.best>=m?i:'🔒'}</i><b>${m}</b><small>${tr(en,ar)}</small></div>`).join('');
+  $('risk').hidden=done||!n;$('risk').textContent=tr(`⏳ Under ${h} h left to keep your streak (${n})`,`⏳ أقل من ${h} ساعة لحفظ مداومتك (${n})`);
+  $('who').textContent=acct?acct.email:tr('Guest','ضيف');$('account').textContent=acct?tr('Account','الحساب'):tr('Sign in','دخول');
+  $('remind').checked=!!(LN&&opt.remind);
+}
+function acted(){
+  if(st.last==date())return;
+  st.n=alive()+1;st.last=date();st.best=Math.max(st.best,st.n);st.days=[...st.days,st.last].slice(-7);
+  put('srifa-streak',st);paint();plan();sync();
+  setTimeout(()=>{const m=MILES.find(m=>m[0]==st.n);$('wn').textContent=st.n;$('wt').textContent=m?tr(`New milestone: ${m[2]} ${m[1]}`,`محطة جديدة: ${m[3]} ${m[1]}`):tr('day streak. See you tomorrow!','يوم متتالٍ. نلتقي غداً!');$('wk').innerHTML=week();$('win').hidden=false;petals(m?90:35);chime(m?[523,659,784,1047,1319]:[523,659,784]);buzz([50,40,90])},1100);
+}
+const LN=window.Capacitor?.Plugins?.LocalNotifications;
+async function plan(){
+  if(!LN)return;
+  const old=await LN.getPending();if(old.notifications.length)await LN.cancel(old);
+  if(!opt.remind)return;
+  const list=[];
+  for(let d=0;d<7;d++)for(const h of[10,12,14,16,18,20,22,23.5]){
+    const at=new Date();at.setDate(at.getDate()+d);at.setHours(h|0,h%1*60,0,0);
+    if(at<new Date()||(!d&&st.last==date()))continue;
+    list.push({id:list.length+1,title:tr('Keep your streak 🔥','حافظ على مداومتك 🔥'),body:h>23?tr('30 minutes left before midnight.','بقي ٣٠ دقيقة على منتصف الليل.'):tr('Take a moment for dhikr or Quran.','لحظةٌ للذكر أو القرآن.'),schedule:{at,allowWhileIdle:true}});
+  }
+  if(list.length)await LN.schedule({notifications:list});
+}
+async function remind(on){
+  if(!LN){paint();return toast(tr('Reminders need the installed app.','التذكير يحتاج إلى التطبيق المثبّت.'))}
+  opt.remind=on&&(await LN.requestPermissions()).display=='granted';keep();paint();plan();
+}
+const auth=async(a,body)=>{const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${a}?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),j=await r.json();if(!r.ok)throw new Error(j.error.message);return j};
+const keepAcct=(j,email)=>{acct={email,uid:j.localId||j.user_id,token:j.idToken||j.id_token,refresh:j.refreshToken||j.refresh_token,exp:Date.now()+35e5};put('srifa-acct',acct)};
+async function mineUrl(){
+  if(Date.now()>acct.exp){const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:acct.refresh})});if(!r.ok)throw 0;keepAcct(await r.json(),acct.email)}
+  return `${RDB}/users/${acct.uid}.json?auth=${acct.token}`;
+}
+async function sync(){
+  if(!acct)return true;
+  try{const u=await mineUrl(),g=await fetch(u);if(!g.ok)throw 0;const c=await g.json();
+    if(c){const[a,b]=c.last<st.last?[c,st]:[st,c];let n=b.n;if(a.last==b.last)n=Math.max(a.n,b.n);else if(a.last==before(b.last))n=Math.max(n,a.n+1);
+      st={n,last:b.last,best:Math.max(a.best||0,b.best||0,n),days:[...new Set([...(a.days||[]),...(b.days||[])])].sort().slice(-7)};put('srifa-streak',st)}
+    const r=await fetch(u,{method:'PUT',body:JSON.stringify(st)});if(!r.ok)throw 0;paint();return true}
+  catch(e){toast(tr('Saved on this phone. Not synced yet.','محفوظ على الهاتف. لم تتم المزامنة.'));return false}
+}
+const ERR={API:['Firebase rejected the app key.','رفض Firebase مفتاح التطبيق.'],CONFIGURATION_NOT_FOUND:['Authentication is not switched on in Firebase.','لم يتم تفعيل المصادقة في Firebase.'],PASSWORD_LOGIN_DISABLED:['Email sign-in is not enabled in Firebase.','تسجيل البريد غير مفعّل في Firebase.'],OFF:['Accounts are not switched on yet.','الحسابات غير مفعّلة بعد.'],EMAIL_EXISTS:['That email already has an account.','لهذا البريد حساب مسبقاً.'],INVALID_LOGIN_CREDENTIALS:['Wrong email or password.','البريد أو كلمة المرور غير صحيحة.'],INVALID_EMAIL:['Enter a valid email.','أدخل بريداً صحيحاً.'],WEAK_PASSWORD:['Password needs 6 or more characters.','كلمة المرور ٦ أحرف على الأقل.'],TOO_MANY_ATTEMPTS_TRY_LATER:['Too many tries. Wait a little.','محاولات كثيرة. انتظر قليلاً.'],OPERATION_NOT_ALLOWED:['Email sign-in is not enabled in Firebase.','تسجيل البريد غير مفعّل في Firebase.']};
+const say=c=>$('err').textContent=tr(...(ERR[c.split(' ')[0]]||['Couldn’t connect. Try again.','تعذّر الاتصال. حاول مجدداً.']));
+const setMode=m=>{mode=m;document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==m));$('send').textContent=m=='signUp'?tr('Create account','إنشاء الحساب'):tr('Sign in','دخول');$('pw').autocomplete=m=='signUp'?'new-password':'current-password';$('forgot').hidden=m=='signUp';$('err').textContent=''};
+const openAuth=()=>{$('auth').hidden=false;$('out').hidden=!!acct;$('in').hidden=!acct;$('at').textContent=acct?tr('Your account','حسابك'):tr('Save your streak','احفظ مداومتك');$('me').textContent=acct?acct.email:'';setMode(mode)};
+const shut=()=>{$('auth').hidden=true;put('srifa-guest',1)};
+const leave=()=>{acct=null;st=blank();put('srifa-acct',null);put('srifa-streak',st);shut();paint();plan()};
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setMode(b.dataset.t));
+$('form').onsubmit=async e=>{
+  e.preventDefault();const email=$('em').value.trim(),password=$('pw').value;
+  if(!KEY)return say('OFF');if(!/^\S+@\S+\.\S+$/.test(email))return say('INVALID_EMAIL');if(password.length<6)return say('WEAK_PASSWORD');
+  $('send').disabled=true;
+  try{keepAcct(await auth(mode,{email,password,returnSecureToken:true}),email);$('pw').value='';shut();paint();if(await sync())toast(tr('Signed in ✓','تم الدخول ✓'))}catch(x){say(x.message)}
+  $('send').disabled=false;
+};
+$('eye').onclick=()=>$('pw').type=$('pw').type=='password'?'text':'password';
+$('forgot').onclick=async()=>{if(!KEY)return say('OFF');try{await auth('sendOobCode',{requestType:'PASSWORD_RESET',email:$('em').value.trim()});toast(tr('Check your email.','تفقّد بريدك.'))}catch(x){say(x.message)}};
+$('bye').onclick=async()=>{if(await sync())leave()};
+$('del').onclick=async()=>{
+  if(Date.now()-sure>5000){sure=Date.now();return toast(tr('Tap Delete again to confirm.','اضغط حذف مرة أخرى للتأكيد.'))}
+  try{const r=await fetch(await mineUrl(),{method:'DELETE'});if(!r.ok)throw 0;await auth('delete',{idToken:acct.token});leave()}catch(e){toast(tr('Sign out, sign in again, then retry.','سجّل الخروج ثم الدخول وحاول مجدداً.'))}
+};
+$('ax').onclick=$('guest').onclick=shut;$('ok').onclick=()=>$('win').hidden=true;
+addEventListener('keydown',e=>{if(e.key=='Escape'){shut();$('win').hidden=true}});
+$('account').onclick=openAuth;$('flame').onclick=()=>go('streak');$('risk').onclick=()=>go('dhikr');
+$('remind').onchange=()=>remind($('remind').checked);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();plan()}});
+paint();sync();opt.remind===undefined&&LN?remind(true):plan();
+if(KEY&&!acct&&lg&&!read('srifa-guest',0))openAuth();
 </script>
 </body>
 </html>
