@@ -154,6 +154,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#toast{bottom:9
 #bar{transition:transform .25s ease}#bar.away:not(:focus-within){transform:translateY(105%)}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
 #calg b{font-size:12px}
+.pl{display:flex;flex-direction:column;gap:8px}.pl .row{margin:0}
+.pl button,#yours button{flex:1;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:9px;font-weight:700}
+.pl select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:9px}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #d4a84b55;background:var(--card)}
 #bar button{flex:1;max-width:110px;padding:5px;border:0;border-radius:16px;background:none;font-size:20px;font-weight:700}#bar small{display:block;font-size:12px}#bar [aria-current=page]{background:#d4a84b2b;color:var(--gold)}
 .col{display:block;width:100%;text-align:center}.col b{display:block;font:700 19px/1.6 Amiri,serif}#ev,.col p{white-space:pre-line;margin:6px 0 0}
@@ -196,6 +199,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#toast{bottom:9
 <footer><span><span data-ar="أضفتَ">You added</span> <b id="mine">0</b></span><span><span data-ar="المجموع">All together</span> <b id="all">0</b></span><button id="share" data-ar="مشاركة">Share</button></footer>
 </div>
 <section id="quran" hidden>
+<div class="box pl"><b data-ar="استمع إلى القرآن">Listen to the Quran</b><select id="rcsel" aria-label="Surah or juz"></select>
+<div class="row"><button type="button" id="rcplay" data-ar="▶ تشغيل">▶ Play</button><button type="button" id="rcsave" data-ar="احفظ دون إنترنت">Save offline</button></div>
+<audio id="rcaud" controls preload="none"></audio><small id="rcnote"></small>
+<small><span data-ar="تلاوة شهريار برهيزكار">Reciter: Shahriar Parhizgar</span> · <a href="https://everyayah.com/" target="_blank" rel="noopener">everyayah.com</a></small></div>
 <p id="reset"></p>
 <p id="kt"></p><div class="bar"><i id="kf"></i></div>
 <div id="yours"></div>
@@ -326,6 +333,21 @@ $('share').onclick=async()=>{
 render();load();
 </script>
 <script>
+const AC='srifa-audio';
+async function stored(u){try{const r=await(await caches.open(AC)).match(u);if(r)return URL.createObjectURL(await r.blob())}catch(e){}return null}
+async function saveAll(urls,btn){
+  btn.disabled=true;
+  try{const c=await caches.open(AC);navigator.storage?.persist?.();
+    for(let i=0;i<urls.length;i+=4){
+      await Promise.all(urls.slice(i,i+4).map(async u=>{if(await c.match(u))return;const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r)}));
+      btn.textContent=`${Math.min(i+4,urls.length)} / ${urls.length}`}
+    btn.textContent=tr('✓ Saved offline','✓ محفوظ دون إنترنت');
+  }catch(e){btn.textContent=tr('Could not save. Try again','تعذّر الحفظ. حاول مجدداً')}
+  btn.disabled=false;
+}
+document.addEventListener('play',e=>document.querySelectorAll('audio').forEach(a=>{if(a!==e.target)a.pause()}),true);
+</script>
+<script>
 (()=>{
 const $=id=>document.getElementById(id);
 const N='الفاتحة,البقرة,آل عمران,النساء,المائدة,الأنعام,الأعراف,الأنفال,التوبة,يونس,هود,يوسف,الرعد,إبراهيم,الحجر,النحل,الإسراء,الكهف,مريم,طه,الأنبياء,الحج,المؤمنون,النور,الفرقان,الشعراء,النمل,القصص,العنكبوت,الروم,لقمان,السجدة,الأحزاب,سبأ,فاطر,يس,الصافات,ص,الزمر,غافر,فصلت,الشورى,الزخرف,الدخان,الجاثية,الأحقاف,محمد,الفتح,الحجرات,ق,الذاريات,الطور,النجم,القمر,الرحمن,الواقعة,الحديد,المجادلة,الحشر,الممتحنة,الصف,الجمعة,المنافقون,التغابن,الطلاق,التحريم,الملك,القلم,الحاقة,المعارج,نوح,الجن,المزمل,المدثر,القيامة,الإنسان,المرسلات,النبأ,النازعات,عبس,التكوير,الانفطار,المطففين,الانشقاق,البروج,الطارق,الأعلى,الغاشية,الفجر,البلد,الشمس,الليل,الضحى,الشرح,التين,العلق,القدر,البينة,الزلزلة,العاديات,القارعة,التكاثر,العصر,الهمزة,الفيل,قريش,الماعون,الكوثر,الكافرون,النصر,المسد,الإخلاص,الفلق,الناس'.split(',');
@@ -356,7 +378,7 @@ function render(){
     b.disabled=all||(n>0&&mode=='juz');
     b.onclick=()=>{if(n){mode='ayat';$('sel').value=x.i;render();scrollTo(0,0)}else ask(x)};
     return b}));
-  $('yours').innerHTML=mine.list.length?'<div class="box"><b>'+tr('Yours today','اختياراتك اليوم')+'</b>'+mine.list.map(m=>`<p>${named(fromPath(m[3]))} <a href="https://quran.com/${m[3]}" target="_blank" rel="noopener">${tr('Read','اقرأ')}</a></p>`).join('')+'</div>':'';
+  $('yours').innerHTML=mine.list.length?'<div class="box"><b>'+tr('Yours today','اختياراتك اليوم')+'</b>'+mine.list.map(m=>`<p>${named(fromPath(m[3]))} <a href="https://quran.com/${m[3]}" target="_blank" rel="noopener">${tr('Read','اقرأ')}</a> <button type="button" data-p="${m[3]}">▶ ${tr('Listen','استمع')}</button></p>`).join('')+'</div>':'';
 }
 N.forEach((n,i)=>$('sel').add(new Option(`${i+1}. ${n}`,i)));
 [...$('modes').children].forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('msg').textContent=tr('Or choose yourself below.','أو اختر بنفسك من القائمة.');render()});
@@ -401,6 +423,24 @@ function tick(){
   $('reset').textContent=tr(`Everything opens again at 12 a.m. Lebanon time, in ${left/60|0} h ${left%60} min.`,`تُتاح الاختيارات من جديد عند 12 منتصف الليل بتوقيت لبنان، بعد ${left/60|0} ساعة و${left%60} دقيقة.`);
 }
 render();tick();load();setInterval(tick,15000);setInterval(()=>document.hidden||$('quran').hidden||load(),10000);
+{const au=$('rcaud'),sel=$('rcsel');let list=[],at=0;
+for(let j=1;j<=30;j++)sel.add(new Option(tr('Juz ','الجزء ')+j,'juz/'+j));
+N.forEach((n,i)=>sel.add(new Option(`${i+1}. ${n}`,String(i+1))));
+sel.value='1';
+const pad=n=>String(n).padStart(3,'0');
+const urls=p=>{const[a,b]=p.split('/');let x,y;
+  if(a=='juz'){x=J[b-1];y=J[b]-1}else if(b){const[f,t]=b.split('-').map(Number);x=S[a-1]+f-1;y=S[a-1]+(t||f)-1}else{x=S[a-1];y=x+C[a-1]-1}
+  const out=[];for(let g=x,k=113;g<=y;g++){for(k=113;S[k]>g;k--);out.push(`https://everyayah.com/data/Parhizgar_48kbps/${pad(k+1)}${pad(g-S[k]+1)}.mp3`)}return out};
+const playAt=async i=>{at=i;const u=list[i],saved=await stored(u);
+  if(au.src.startsWith('blob:'))URL.revokeObjectURL(au.src);
+  au.src=saved||u;$('rcnote').textContent=tr('Ayah ','الآية ')+`${i+1} / ${list.length}`;au.play().catch(()=>{})};
+const start=p=>{list=urls(p);playAt(0)};
+au.onended=()=>{if(at+1<list.length)playAt(at+1)};
+au.onerror=()=>$('rcnote').textContent=tr('Needs internet. Not saved on this phone yet.','يحتاج إلى إنترنت. لم يُحفظ على هذا الهاتف بعد.');
+$('rcplay').onclick=()=>start(sel.value);
+$('rcsave').onclick=()=>saveAll(urls(sel.value),$('rcsave'));
+sel.onchange=()=>{$('rcsave').textContent=tr('Save offline','احفظ دون إنترنت')};
+$('yours').addEventListener('click',e=>{const p=e.target.dataset.p;if(p){sel.value=p.includes('-')?p.split('/')[0]:p;start(p);au.scrollIntoView({block:'center'})}})}
 })();
 </script>
 <div id="pick" hidden><b dir="rtl" lang="ar">عن أرواح شهداء لبنان</b><button lang="ar">العربية</button><button lang="en">English</button></div>
@@ -621,10 +661,21 @@ async function wipe(){
     if(x.uid==acct.uid){await api(`${root}/${id}`,'DELETE');continue}
     for(const[k,v]of Object.entries(x[sub]||{}))if(v.uid==acct.uid)await api(`${root}/${id}/${sub}/${k}`,'DELETE')}
 }
-function listen(i,title){
-  const box=el('div',''),a=document.createElement('audio'),y=el('a',tr('Listen on YouTube','استمع على يوتيوب'));
-  a.controls=true;a.hidden=true;a.preload='metadata';a.onloadedmetadata=()=>a.hidden=false;a.src=`audio/${['ashura','ahd','nudba','fajr','dhuhr','asr','maghrib','isha'][i]}.mp3`;
-  y.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title);y.target='_blank';y.rel='noopener';box.append(a,y);return box;
+function listen(i,title,d){
+  const near=`audio/${['ashura','ahd','nudba','fajr','dhuhr','asr','maghrib','isha'][i]}.mp3`,
+    far='https://audio.shiacompanion.app/'+['ziyarat_ashura_ali_fani','dua_ahad_ali_fani','dua_nudbah','taqibaat_fajr_abather','taqibaat_zuhr_abather','taqibaat_asr_abather','taqibaat_maghrib_abather','taqibaat_isha_abather'][i]+'_96k.mp3',
+    who=i<2?tr('Ali Fani','علي فاني'):i==2?tr('Abdulhai Qambar','عبد الحي آل قمبر'):tr('Abathar al-Halwaji','أباذر الحلواجي');
+  const box=el('div',''),a=document.createElement('audio'),b=el('button',tr('Save offline','احفظ دون إنترنت')),n=el('small',''),y=el('a',tr('Listen on YouTube','استمع على يوتيوب'));
+  box.className='pl';a.controls=true;a.preload='none';b.hidden=true;b.type='button';
+  b.onclick=()=>saveAll([near],b);
+  d.addEventListener('toggle',async()=>{
+    const s=await stored(near);
+    if(s){a.src=s;b.textContent=tr('✓ Saved offline','✓ محفوظ دون إنترنت');b.hidden=false;return}
+    try{if((await fetch(near,{method:'HEAD'})).ok){a.src=near;b.hidden=false;return}}catch(e){}
+    a.src=far;n.textContent=tr('Reciter: ','القارئ: ')+who;
+  },{once:true});
+  a.onerror=()=>n.textContent=tr('Needs internet. Not saved on this phone yet.','يحتاج إلى إنترنت. لم يُحفظ على هذا الهاتف بعد.');
+  y.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title);y.target='_blank';y.rel='noopener';box.append(a,b,n,y);return box;
 }
 const CITIES={Beirut:['بيروت',33.89,35.5],Sidon:['صيدا',33.56,35.37],Tyre:['صور',33.27,35.2],Nabatieh:['النبطية',33.38,35.48],Srifa:['صريفا',33.28,35.37],'Bint Jbeil':['بنت جبيل',33.12,35.43],Baalbek:['بعلبك',34.01,36.21]};
 async function times(){
@@ -643,7 +694,7 @@ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>setKind(b.dataset
 $('mst').placeholder=tr('His story','قصته');$('kn').value=read('srifa-name','');
 $('dl').append(...DUAS.map(([title,text],i)=>{
   const d=document.createElement('details'),count=el('small',''),C=`https://abacus.jasoncameron.dev`,show=async a=>{const r=await fetch(`${C}/${a}/${NS}/dua${i}`);const v=r.ok?(await r.json()).value:0;count.textContent=tr(`Read ${v} times`,`قُرئ ${v} مرة`)};
-  d.append(el('summary',title),listen(i,title),...text.split('\n').map(l=>{const q=el('p',l.replace(/^• /,''));if(l[0]=='•')q.className='how';return q}),btn(tr('I read it','قرأتُه وأهديتُ ثوابه'),async()=>{await show('hit');acted();petals(15)},'ghost'),count);
+  d.append(el('summary',title),listen(i,title,d),...text.split('\n').map(l=>{const q=el('p',l.replace(/^• /,''));if(l[0]=='•')q.className='how';return q}),btn(tr('I read it','قرأتُه وأهديتُ ثوابه'),async()=>{await show('hit');acted();petals(15)},'ghost'),count);
   d.ontoggle=()=>d.open&&show('get').catch(()=>{});return d}));
 $('pn').value=read('srifa-name','');
 $('pin').onclick=$('sin').onclick=openAuth;$('today').onclick=()=>go('shuhada');
@@ -727,6 +778,9 @@ addEventListener('scroll',()=>{
   lastY=y;
 },{passive:true});
 addEventListener('page',()=>document.getElementById('bar').classList.remove('away'));
+</script>
+<script>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
