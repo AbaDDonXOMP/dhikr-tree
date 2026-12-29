@@ -665,15 +665,19 @@ function listen(i,title,d){
   const near=`audio/${['ashura','ahd','nudba','fajr','dhuhr','asr','maghrib','isha'][i]}.mp3`,
     far='https://audio.shiacompanion.app/'+['ziyarat_ashura_ali_fani','dua_ahad_ali_fani','dua_nudbah','taqibaat_fajr_abather','taqibaat_zuhr_abather','taqibaat_asr_abather','taqibaat_maghrib_abather','taqibaat_isha_abather'][i]+'_96k.mp3',
     who=i<2?tr('Ali Fani','علي فاني'):i==2?tr('Abdulhai Qambar','عبد الحي آل قمبر'):tr('Abathar al-Halwaji','أباذر الحلواجي');
+  return player(near,far,who,title,d);
+}
+function player(near,far,who,title,d){
   const box=el('div',''),a=document.createElement('audio'),b=el('button',tr('Save offline','احفظ دون إنترنت')),n=el('small',''),y=el('a',tr('Listen on YouTube','استمع على يوتيوب'));
   box.className='pl';a.controls=true;a.preload='none';b.hidden=true;b.type='button';
   b.onclick=()=>saveAll([near],b);
-  d.addEventListener('toggle',async()=>{
+  const load=async()=>{
     const s=await stored(near);
     if(s){a.src=s;b.textContent=tr('✓ Saved offline','✓ محفوظ دون إنترنت');b.hidden=false;return}
     try{if((await fetch(near,{method:'HEAD'})).ok){a.src=near;b.hidden=false;return}}catch(e){}
-    a.src=far;n.textContent=tr('Reciter: ','القارئ: ')+who;
-  },{once:true});
+    if(far){a.src=far;if(who)n.textContent=tr('Reciter: ','القارئ: ')+who}else{a.hidden=true}
+  };
+  if(far)d.open?load():d.addEventListener('toggle',load,{once:true});else a.hidden=true;
   a.onerror=()=>n.textContent=tr('Needs internet. Not saved on this phone yet.','يحتاج إلى إنترنت. لم يُحفظ على هذا الهاتف بعد.');
   y.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title);y.target='_blank';y.rel='noopener';box.append(a,b,n,y);return box;
 }
@@ -696,6 +700,20 @@ $('dl').append(...DUAS.map(([title,text],i)=>{
   const d=document.createElement('details'),count=el('small',''),C=`https://abacus.jasoncameron.dev`,show=async a=>{const r=await fetch(`${C}/${a}/${NS}/dua${i}`);const v=r.ok?(await r.json()).value:0;count.textContent=tr(`Read ${v} times`,`قُرئ ${v} مرة`)};
   d.append(el('summary',title),listen(i,title,d),...text.split('\n').map(l=>{const q=el('p',l.replace(/^• /,''));if(l[0]=='•')q.className='how';return q}),btn(tr('I read it','قرأتُه وأهديتُ ثوابه'),async()=>{await show('hit');acted();petals(15)},'ghost'),count);
   d.ontoggle=()=>d.open&&show('get').catch(()=>{});return d}));
+(async()=>{try{
+  const list=await(await fetch('duas.json')).json(),C='https://abacus.jasoncameron.dev';
+  for(const [g,en,ar] of [['d','Duas','أدعية'],['z','Ziyarat','زيارات'],['m','For those who have passed','للأموات والشهداء'],['w','Days of the week','أيام الأسبوع'],['s','Rajab, Sha’ban and Ramadan','رجب وشعبان ورمضان']]){
+    const h=el('h3',tr(en,ar));h.style.cssText='color:var(--gold);text-align:center;margin:18px 0 6px';$('dl').append(h);
+    for(const x of list.filter(x=>x.g==g)){
+      const d=document.createElement('details'),count=el('small',''),show=async v=>{const r=await fetch(`${C}/${v}/${NS}/dua-${x.id}`),n=r.ok?(await r.json()).value:0;count.textContent=tr(`Read ${n} times`,`قُرئ ${n} مرة`)};
+      d.append(el('summary',tr(`${x.ar} · ${x.en}`,x.ar)));
+      d.ontoggle=()=>{if(!d.open)return;show('get').catch(()=>{});if(d.dataset.done)return;d.dataset.done=1;
+        d.append(player(x.a&&'audio/'+x.a.split('/').pop(),x.a&&'https://audio.shiacompanion.app/'+x.a,x.r,x.ar,d),
+          ...x.text.map(l=>{const note=Array.isArray(l),q=el('p',note?tr(l[0],l[1]):l);if(note)q.className='how';return q}),
+          btn(tr('I read it','قرأتُه وأهديتُ ثوابه'),async()=>{await show('hit');acted();petals(15)},'ghost'),count)};
+      $('dl').append(d)}
+  }
+}catch(e){$('dl').append(el('p',tr('Connect to the internet once to load more duas.','اتصل بالإنترنت مرة لتحميل المزيد من الأدعية.')))}})();
 $('pn').value=read('srifa-name','');
 $('pin').onclick=$('sin').onclick=openAuth;$('today').onclick=()=>go('shuhada');
 $('pf').onsubmit=async e=>{

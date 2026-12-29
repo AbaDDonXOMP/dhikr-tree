@@ -1,6 +1,6 @@
 // Opens the site without internet. Audio saved by the visitor lives in "srifa-audio".
-const V='srifa-shell-v1';
-addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.add('./')))});
+const V='srifa-shell-v2';
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.allSettled(['./','duas.json'].map(u=>c.add(u)))))});
 addEventListener('activate',e=>e.waitUntil(clients.claim()));
 addEventListener('fetch',e=>{
   const r=e.request,u=new URL(r.url),font=/^fonts\.(googleapis|gstatic)\.com$/.test(u.host);
