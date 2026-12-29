@@ -150,7 +150,10 @@ audio{width:100%}#tl b{font-size:22px;color:var(--gold)}
 body[data-season=muharram]{--sky:#0a0606;--low:#2b0408;--card:#1d0c0e;--ink:#f6e6c8;--soft:#c0a183;--gold:#dba94f}
 body[data-season=ramadan]{--sky:#0a1030;--low:#1a1247;--card:#161d45;--ink:#f7efd2;--soft:#b9b4da;--gold:#f0c566}
 [data-season=muharram] #verse::before{display:block;content:"🏴 السلام عليك يا أبا عبد الله"}[data-season=ramadan] #verse::before{display:block;content:"🏮 رمضان كريم 🌙"}
-body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#toast{bottom:92px}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#toast{bottom:92px}
+#bar{transition:transform .25s ease}#bar.away:not(:focus-within){transform:translateY(105%)}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+#calg b{font-size:12px}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid #d4a84b55;background:var(--card)}
 #bar button{flex:1;max-width:110px;padding:5px;border:0;border-radius:16px;background:none;font-size:20px;font-weight:700}#bar small{display:block;font-size:12px}#bar [aria-current=page]{background:#d4a84b2b;color:var(--gold)}
 .col{display:block;width:100%;text-align:center}.col b{display:block;font:700 19px/1.6 Amiri,serif}#ev,.col p{white-space:pre-line;margin:6px 0 0}
@@ -464,7 +467,9 @@ const date=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return key(d)};
 const before=k=>{const d=new Date(k+'T12:00');d.setDate(d.getDate()-1);return key(d)};
 const alive=()=>st.last==date()||st.last==date(-1)?st.n:0;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),3200)};
-const week=()=>[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-6);const on=st.days.includes(key(d));return `<span class="${on?'on':''}${i==6?' now':''}">${d.toLocaleDateString(tr('en','ar-LB'),{weekday:'narrow'})}<b>${on?'✓':'·'}</b></span>`}).join('');
+const DAYS_AR=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+const wd=d=>tr(d.toLocaleDateString('en',{weekday:'narrow'}),DAYS_AR[d.getDay()]);
+const week=()=>[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()+i-6);const on=st.days.includes(key(d));return `<span class="${on?'on':''}${i==6?' now':''}">${wd(d)}<b>${on?'✓':'·'}</b></span>`}).join('');
 function paint(){
   const n=alive(),done=st.last==date(),next=MILES.find(m=>m[0]>n),prev=Math.max(0,...MILES.map(m=>m[0]).filter(v=>v<=n)),h=24-new Date().getHours();
   $('flame').textContent='🔥 '+n;$('flame').classList.toggle('lit',done);
@@ -679,7 +684,7 @@ function calendar(){
   const first=shift(calAt,1-hij(calAt).day),m=hij(first).month,days=[],today=new Date().toDateString();
   for(let d=first;hij(d).month==m&&days.length<30;d=shift(d,1))days.push(d);
   $('cm').textContent=`${HM[m-1]} ${num(hij(first).year)}`;
-  $('calg').replaceChildren(...[...Array(7)].map((_,i)=>el('b',new Date(2026,7,2+i).toLocaleDateString(tr('en','ar-LB'),{weekday:'narrow'}))),...Array.from({length:first.getDay()},()=>el('span','')),...days.map(d=>{const h=hij(d),ev=EV[hk(h)],c=el('span',num(h.day));c.className=(d.toDateString()==today?'today ':'')+(ev?ev[2]?'m':'j':'');return c}));
+  $('calg').replaceChildren(...[...Array(7)].map((_,i)=>el('b',wd(new Date(2026,7,2+i)))),...Array.from({length:first.getDay()},()=>el('span','')),...days.map(d=>{const h=hij(d),ev=EV[hk(h)],c=el('span',num(h.day));c.className=(d.toDateString()==today?'today ':'')+(ev?ev[2]?'m':'j':'');return c}));
   $('cev').replaceChildren(...days.filter(d=>EV[hk(hij(d))]).map(d=>{const h=hij(d),ev=EV[hk(h)],c=el('div','');c.className='card col';c.append(el('b',tr(ev[1],ev[0])),el('small',`${num(h.day)} ${HM[m-1]} · ${day2(d)}`));return c}));
 }
 $('cpv').onclick=()=>{calAt=shift(calAt,-hij(calAt).day);calendar()};
@@ -714,6 +719,14 @@ for(const b of $('bar').children)b.onclick=()=>{go(b.dataset.go);scrollTo(0,0)};
 $('np').onclick=()=>go('times');
 addEventListener('page',x=>{mark(x.detail);({home,calendar,khatmat,qibla})[x.detail]?.()});
 mark($('quran').hidden?'home':'quran');home();times();setInterval(home,30000);
+let lastY=0;
+addEventListener('scroll',()=>{
+  const y=Math.max(0,scrollY),end=y+innerHeight>=document.documentElement.scrollHeight-4;
+  if(Math.abs(y-lastY)<8&&!end)return;
+  document.getElementById('bar').classList.toggle('away',y>lastY&&y>60&&!end);
+  lastY=y;
+},{passive:true});
+addEventListener('page',()=>document.getElementById('bar').classList.remove('away'));
 </script>
 </body>
 </html>
