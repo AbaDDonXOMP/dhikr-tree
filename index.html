@@ -155,6 +155,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#toast{bottom:9
 #bar{transition:transform .25s ease}#bar.away:not(:focus-within){transform:translateY(105%)}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
 #calg b{font-size:12px}
+#zahra{text-align:center}#zb{display:flex;flex-direction:column;align-items:center;justify-content:center;width:min(70vw,260px);aspect-ratio:1;margin:18px auto;border-radius:50%;border:8px solid var(--gold);background:var(--card);color:var(--ink);font:inherit;touch-action:manipulation;user-select:none}
+#zp{font-size:1.7rem;font-weight:700}#zn{font-size:2.6rem}.pending{border:1px solid var(--gold);border-radius:10px;padding:8px;color:var(--gold)}
 .pl{display:flex;flex-direction:column;gap:8px}.pl .row{margin:0}
 .pl button,#yours button{flex:1;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:9px;font-weight:700}
 .pl select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:9px}
@@ -170,7 +172,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#toast{bottom:9
 </head>
 <body>
 <div id="scrim"></div>
-<aside id="drawer" inert><button id="close" aria-label="Close">✕</button><div id="pages"><button data-p="dhikr" data-ar="🌳 أشجار الذكر">🌳 Dhikr trees</button><button data-p="quran" data-ar="📖 القرآن">📖 Quran</button><button data-p="fasting" data-ar="🌙 القضاء والوحشة">🌙 Qada &amp; Wahsha</button><button data-p="duas" data-ar="🤲 الأدعية والزيارات">🤲 Duas</button><button data-p="shuhada" data-ar="🌷 الشهداء">🌷 Martyrs</button><button data-p="times" data-ar="🕌 مواقيت الصلاة">🕌 Prayer times</button><button data-p="streak" data-ar="🔥 المداومة والحساب">🔥 Streak &amp; account</button><button data-p="settings" data-ar="⚙️ الإعدادات">⚙️ Settings</button></div></aside>
+<aside id="drawer" inert><button id="close" aria-label="Close">✕</button><div id="pages"><button data-p="dhikr" data-ar="🌳 أشجار الذكر">🌳 Dhikr trees</button><button data-p="zahra" data-ar="🌸 تسبيحة الزهراء">🌸 Tasbih al-Zahra</button><button data-p="quran" data-ar="📖 القرآن">📖 Quran</button><button data-p="fasting" data-ar="🌙 القضاء والوحشة">🌙 Qada &amp; Wahsha</button><button data-p="duas" data-ar="🤲 الأدعية والزيارات">🤲 Duas</button><button data-p="shuhada" data-ar="🌷 الشهداء">🌷 Martyrs</button><button data-p="times" data-ar="🕌 مواقيت الصلاة">🕌 Prayer times</button><button data-p="streak" data-ar="🔥 المداومة والحساب">🔥 Streak &amp; account</button><button data-p="settings" data-ar="⚙️ الإعدادات">⚙️ Settings</button></div></aside>
 <main>
 <svg id="hero" viewBox="0 0 400 96" aria-hidden="true"><defs><linearGradient id="au" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset="1" stop-color="#a8761f"/></linearGradient></defs>
 <path fill="#f3e7c6" d="M40 12a14 14 0 1 0 14 22 17 17 0 0 1-14-22"/><g fill="#f3e7c6"><circle cx="90" cy="16" r="1.5"/><circle cx="130" cy="34" r="1"/><circle cx="290" cy="14" r="1.5"/><circle cx="345" cy="32" r="1"/><circle cx="372" cy="12" r="1.5"/></g>
@@ -228,6 +230,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}#toast{bottom:9
 <section id="fasting" hidden><h2 data-ar="🌙 القضاء وصلاة الوحشة">🌙 Make-up worship &amp; Wahsha</h2><p data-ar="الحجز التزام، والقضاء يتمّ بالصيام نفسه. راجع مرجع تقليدك في الأحكام.">Reserving is a promise; the debt is met by fasting. Check your marja’ for the rulings.</p>
 <div class="tabs"><button data-q="fast" data-ar="الصيام">Fasting</button><button data-q="prayer" data-ar="الصلاة">Prayer</button><button data-q="wahsha" data-ar="الوحشة">Wahsha</button></div><p id="qhow"></p><form id="pf"><input id="pn" maxlength="30" placeholder="Your name" data-ar="اسمك"><input id="qn" maxlength="60" placeholder="Martyr or deceased" data-ar="اسم الشهيد أو المتوفى"><input id="qd" type="number" min="1" max="60" placeholder="Days owed" data-ar="عدد أيام القضاء"><input id="qdt" type="date" aria-label="Burial date" hidden><button class="big" id="ps" data-ar="أضف الطلب">Add request</button></form><button class="big" id="pin" data-ar="سجّل الدخول للمشاركة">Sign in to take part</button><div id="posts"></div></section>
 <section id="duas" hidden><h2 data-ar="الأدعية والزيارات">Duas &amp; Ziyarat</h2><div id="dl"></div><small>النصوص من مشروع ShiaCompanion © 2020 Saeed Jassani (رخصة MIT)</small></section>
+<section id="zahra" hidden><h2 data-ar="تسبيحة الزهراء (ع)">Tasbih al-Zahra (a)</h2>
+<button type="button" id="zb"><span id="zp"></span><b id="zn"></b></button><p id="zs"></p>
+<button type="button" class="link" id="zr" data-ar="البدء من جديد">Start over</button><br><small id="zc"></small></section>
 <section id="shuhada" hidden><h2 data-ar="شهداؤنا">Our martyrs</h2><form id="sf"><input id="mn" maxlength="60" placeholder="Martyr's name" data-ar="اسم الشهيد"><input id="mt" maxlength="40" placeholder="Town" data-ar="البلدة"><label data-ar="تاريخ الشهادة">Date of martyrdom</label><input id="md" type="date"><textarea id="mst" maxlength="600" rows="3" placeholder="His story" data-x="قصته"></textarea><label data-ar="صورة">Photo</label><input id="mph" type="file" accept="image/*"><button class="big" id="ms" data-ar="أضف الاسم">Add name</button></form><button class="big" id="sin" data-ar="سجّل الدخول لإضافة اسم">Sign in to add a name</button><input id="kn" maxlength="30" placeholder="Your name (for the khatma)" data-ar="اسمك (للختمة)"><div id="names"></div></section>
 <section id="times" hidden><h2 data-ar="مواقيت الصلاة">Prayer times</h2><select id="city" class="ghost"></select><button class="ghost" id="gps" data-ar="📍 استخدم موقعي">📍 Use my location</button><div id="tl"></div><small data-ar="حساب جعفري. قارنها بتقويم مرجعك أو مسجدك.">Ja’fari calculation. Compare with your marja’ or mosque calendar.</small></section>
 <section id="home" hidden><div class="card col"><b id="hd"></b><small id="gd"></small><p id="ev"></p></div><button class="card col" id="np"></button><div class="grid" id="quick"></div></section>
@@ -478,7 +483,7 @@ function tapped(){
 const slide=o=>{document.body.classList.toggle('open',o);$('drawer').inert=!o;$('menu').setAttribute('aria-expanded',o)};
 const go=p=>{
   if(opt[p]===false)p=opt.dhikr?'dhikr':'quran';
-  for(const id of['dhikr','quran','settings','streak','fasting','duas','shuhada','times','home','cats','khatmat','calendar','qibla'])$(id).hidden=id!=p;
+  for(const id of['dhikr','quran','settings','streak','fasting','duas','shuhada','zahra','times','home','cats','khatmat','calendar','qibla'])$(id).hidden=id!=p;
   document.querySelector('main').classList.toggle('q',p!='dhikr');
   for(const b of $('pages').children){b.setAttribute('aria-current',b.dataset.p==p?'page':'false');b.hidden=opt[b.dataset.p]===false}
   if(p=='dhikr'||p=='quran'){opt.page=p;keep()}
@@ -650,7 +655,7 @@ async function shuhada(){
       const n=$('kn').value.trim();if(!mine&&!n){toast(tr('Write your name first.','اكتب اسمك أولاً.'));return $('kn').focus()}
       await api(`shuhada/${id}/khatma/${key}`,mine?'DELETE':'PUT',mine?undefined:{uid:acct.uid,name:n});if(!mine){put('srifa-name',n);chime([660,880]);acted()}await shuhada()},v?mine?'mine':'held':'')}));
     d.append(el('summary',tr(`📖 His khatma: ${Object.keys(k).length} of 30 juz`,`📖 ختمته: ${Object.keys(k).length} من ٣٠ جزءاً`)),g);c.append(d);
-    if(!x.ok)c.append(el('small',tr('Waiting for approval','بانتظار الموافقة')));
+    if(!x.ok){const w=el('p',tr('⏳ Not public yet. Everyone will see it after an admin approves it.','⏳ غير منشور بعد. يظهر للجميع بعد موافقة المشرف.'));w.className='pending';c.prepend(w)}
     if(admin&&!x.ok)c.append(btn(tr('Approve','موافقة'),async()=>{await api(`shuhada/${id}/ok`,'PUT',true);await shuhada()},'ghost'));
     if(admin||x.uid==acct?.uid)c.append(btn(tr('Delete','حذف'),async()=>{await api('shuhada/'+id,'DELETE');await shuhada()},'link'));
     c.append(flag(id,'shuhada/'+id,shuhada));return c}));
@@ -697,6 +702,18 @@ function season(){
 $('season').value=opt.season||'';$('season').onchange=()=>{opt.season=$('season').value;keep();season()};season();
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>setKind(b.dataset.q));
 $('mst').placeholder=tr('His story','قصته');$('kn').value=read('srifa-name','');
+// Tasbih al-Zahra: 34 takbir, 33 tahmid, 33 tasbih
+{const Z=[['اَللّٰهُ أَكْبَرُ',34],['اَلْحَمْدُ لِلّٰهِ',33],['سُبْحَانَ اللّٰهِ',33]];let z=read('srifa-zahra',0);
+const ar=n=>n.toLocaleString(tr('en','ar-EG'));
+const paint=()=>{let n=z,i=0;while(i<2&&n>=Z[i][1])n-=Z[i++][1];
+  $('zp').textContent=Z[i][0];$('zn').textContent=`${ar(n)} / ${ar(Z[i][1])}`;
+  $('zs').textContent=z>=100?tr('Complete. Tap to start again.','تمّت. اضغط للبدء من جديد.'):`${ar(z)} / ${ar(100)}`};
+const total=v=>fetch(`${API}/${v}/${NS}/zahra`).then(r=>r.ok?r.json():{value:0}).then(j=>$('zc').textContent=tr(`Completed ${j.value} times by visitors`,`أتمّها الزوّار ${ar(j.value)} مرة`)).catch(()=>{});
+$('zb').onclick=()=>{z=z>=100?0:z+1;put('srifa-zahra',z);paint();
+  if(z==100){chime([523,659,784]);buzz([80,50,80,50,120]);acted();petals(15);total('hit')}
+  else if(z==34||z==67){chime([660,880]);buzz([60,50,60])}else if(z){tone(520,0,.06);buzz(20)}};
+$('zr').onclick=()=>{z=0;put('srifa-zahra',0);paint()};
+addEventListener('page',e=>e.detail=='zahra'&&total('get'));paint()}
 $('dl').append(...DUAS.map(([title,text],i)=>{
   const d=document.createElement('details'),count=el('small',''),C=`https://abacus.jasoncameron.dev`,show=async a=>{const r=await fetch(`${C}/${a}/${NS}/dua${i}`);const v=r.ok?(await r.json()).value:0;count.textContent=tr(`Read ${v} times`,`قُرئ ${v} مرة`)};
   d.append(el('summary',title),listen(i,title,d),...text.split('\n').map(l=>{const q=el('p',l.replace(/^• /,''));if(l[0]=='•')q.className='how';return q}),btn(tr('I read it','قرأتُه وأهديتُ ثوابه'),async()=>{await show('hit');acted();petals(15)},'ghost'),count);
@@ -724,7 +741,7 @@ $('pf').onsubmit=async e=>{
 const shrink=file=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.65))};i.onerror=no;i.src=URL.createObjectURL(file)});
 $('sf').onsubmit=async e=>{
   e.preventDefault();const name=$('mn').value.trim();if(!name)return;
-  $('ms').disabled=true;try{const f=$('mph').files[0];await api('shuhada','POST',{uid:acct.uid,name,town:$('mt').value.trim(),date:$('md').value,story:$('mst').value.trim(),photo:f?await shrink(f):''});$('sf').reset();toast(tr('Sent. It appears after approval.','أُرسل، ويظهر بعد الموافقة.'));await shuhada()}catch(x){oops()}$('ms').disabled=false};
+  $('ms').disabled=true;try{const f=$('mph').files[0];await api('shuhada','POST',{uid:acct.uid,name,town:$('mt').value.trim(),date:$('md').value,story:$('mst').value.trim(),photo:f?await shrink(f):''});$('sf').reset();toast(tr('Sent. Others see it after an admin approves it.','أُرسل. سيراه الآخرون بعد موافقة المشرف.'));await shuhada()}catch(x){oops()}$('ms').disabled=false};
 setKind('fast');
 shuhada();
 setInterval(()=>{if(!$('fasting').hidden&&!document.hidden)qada()},20000);
@@ -781,7 +798,7 @@ $('qs').onclick=async()=>{try{if(window.DeviceOrientationEvent?.requestPermissio
 const addMe=q=>{CITIES.me=['موقعي',q[0],q[1]];if(![...$('city').options].some(o=>o.value=='me'))$('city').add(new Option(tr('My location','موقعي'),'me'))};
 if(read('srifa-pos',0)){addMe(read('srifa-pos'));if(read('srifa-city')=='me')$('city').value='me'}
 $('gps').onclick=()=>navigator.geolocation.getCurrentPosition(g=>{const q=[g.coords.latitude,g.coords.longitude];put('srifa-pos',q);addMe(q);$('city').value='me';times()},()=>toast(tr('Location not allowed.','لم يُسمح بالموقع.')));
-const SEC=[['quran','📖','Quran','القرآن'],['dhikr','📿','Tasbih','التسبيح'],['duas','🤲','Duas','الأدعية'],['fasting','🌙','Qada','القضاء'],['shuhada','🌷','Martyrs','الشهداء'],['calendar','🗓️','Calendar','التقويم'],['times','🕌','Prayers','المواقيت'],['qibla','🧭','Qibla','القبلة'],['khatmat','🕯️','Khatmat','الختمات'],['streak','🔥','Streak','المداومة'],['settings','⚙️','Settings','الإعدادات']];
+const SEC=[['quran','📖','Quran','القرآن'],['dhikr','📿','Tasbih','التسبيح'],['duas','🤲','Duas','الأدعية'],['zahra','🌸','Tasbih al-Zahra','تسبيحة الزهراء'],['fasting','🌙','Qada','القضاء'],['shuhada','🌷','Martyrs','الشهداء'],['calendar','🗓️','Calendar','التقويم'],['times','🕌','Prayers','المواقيت'],['qibla','🧭','Qibla','القبلة'],['khatmat','🕯️','Khatmat','الختمات'],['streak','🔥','Streak','المداومة'],['settings','⚙️','Settings','الإعدادات']];
 const tile=([q,i,en,a])=>{const b=el('button',tr(en,a));b.prepend(el('i',i));b.onclick=()=>{go(q);scrollTo(0,0)};return b};
 $('quick').append(...SEC.slice(0,6).map(tile));$('grid2').append(...SEC.map(tile));
 const mark=q=>{for(const b of $('bar').children)b.setAttribute('aria-current',b.dataset.go==q?'page':'false')};
